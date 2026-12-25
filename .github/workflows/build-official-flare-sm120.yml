@@ -1,0 +1,66 @@
+name: Build official Flare image for SM120
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-official-flare-sm120.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out this workflow repository
+        uses: actions/checkout@v4
+
+      - name: Check out official NVIDIA Flare source
+        uses: actions/checkout@v4
+        with:
+          repository: NVIDIA/hyperflare-inference
+          ref: f3483a0f8b104a375a6641457fe1e23658728e72
+          path: upstream
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push official Flare image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./upstream
+          file: ./upstream/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/runshine/hyperflare-inference:sm120
+            ghcr.io/runshine/hyperflare-inference:sm120-f3483a0
+          labels: |
+            org.opencontainers.image.source=https://github.com/NVIDIA/hyperflare-inference
+            org.opencontainers.image.revision=f3483a0f8b104a375a6641457fe1e23658728e72
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify pushed image
+        run: |
+          docker pull ghcr.io/runshine/hyperflare-inference:sm120
+          docker run --rm ghcr.io/runshine/hyperflare-inference:sm120 --version
+          docker buildx imagetools inspect ghcr.io/runshine/hyperflare-inference:sm120 \
+            --format '{{json .}}' > flare-sm120-image.json
+
+      - name: Upload image metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: flare-sm120-image-metadata
+          path: flare-sm120-image.json
