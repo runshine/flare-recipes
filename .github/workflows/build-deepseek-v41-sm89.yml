@@ -1,0 +1,38 @@
+name: Build DeepSeek V4.1 Flash SM89 TP8
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'recipes/deepseek-v41-flash-1214/sm89-tp8/**'
+      - '.github/workflows/build-deepseek-v41-sm89.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build SM89 TP8 image
+        working-directory: recipes/deepseek-v41-flash-1214
+        run: docker build --progress=plain -t flare-ds41-1214-sm89:v3.1 ./sm89-tp8
+
+      - name: Save image metadata
+        run: |
+          docker image inspect flare-ds41-1214-sm89:v3.1 > flare-ds41-1214-sm89-image.json
+          docker image ls flare-ds41-1214-sm89:v3.1
+
+      - name: Upload image metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: flare-ds41-1214-sm89-image-metadata
+          path: flare-ds41-1214-sm89-image.json
