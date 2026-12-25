@@ -121,7 +121,7 @@ RUN uv venv /workspace/.venv --python /usr/bin/python3.12 \
         "nvidia-cudnn-frontend>=1.32.0,<2" \
         "einops==0.8.2" "filelock==3.29.0" "nccl-extensions>=0.1.0,<1" "nccl4py>=0.4.1,<1" \
         "ninja==1.13.0" "numpy==2.1.0" "nvidia-ml-py==13.610.43" "packaging==26.0" \
-        "requests==2.33.1" "tabulate==0.10.0" "tqdm==4.67.3" "click==8.3.3" "setuptools==81.0.0" \
+        "requests==2.33.1" "tabulate==0.10.0" "tqdm==4.67.3" "click==8.4.2" "setuptools==81.0.0" \
         "maturin>=1.9,<2" "pytest==9.1.1" "tiktoken>=0.12,<1"
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
