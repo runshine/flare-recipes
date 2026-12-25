@@ -26,6 +26,10 @@ jobs:
           ref: f3483a0f8b104a375a6641457fe1e23658728e72
           path: upstream
 
+      - name: Complete upstream Docker build context
+        working-directory: upstream
+        run: sed -i '/COPY selene-manager\/ selene-manager\//a COPY flare-code/ flare-code/' Dockerfile
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
