@@ -28,7 +28,9 @@ jobs:
 
       - name: Complete upstream Docker build context
         working-directory: upstream
-        run: sed -i '/COPY selene-manager\/ selene-manager\//a COPY flare-code/ flare-code/' Dockerfile
+        run: |
+          sed -i '/COPY selene-manager\/ selene-manager\//a COPY flare-code/ flare-code/' Dockerfile
+          printf '\n!flare-code/\nflare-code/**\n!flare-code/Cargo.toml\n!flare-code/Cargo.lock\n!flare-code/build.rs\n!flare-code/src/\n!flare-code/src/**\n' >> .dockerignore
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
