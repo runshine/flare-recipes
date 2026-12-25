@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   build:
@@ -22,14 +23,27 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build SM89 TP8 image
-        working-directory: recipes/deepseek-v41-flash-1214
-        run: docker build --progress=plain -t flare-ds41-1214-sm89:v3.1 ./sm89-tp8
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push SM89 TP8 image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./recipes/deepseek-v41-flash-1214/sm89-tp8
+          file: ./recipes/deepseek-v41-flash-1214/sm89-tp8/Dockerfile
+          push: true
+          tags: ghcr.io/runshine/flare-ds41-1214-sm89:v3.1
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Save image metadata
         run: |
-          docker image inspect flare-ds41-1214-sm89:v3.1 > flare-ds41-1214-sm89-image.json
-          docker image ls flare-ds41-1214-sm89:v3.1
+          docker buildx imagetools inspect ghcr.io/runshine/flare-ds41-1214-sm89:v3.1 \
+            --format '{{json .}}' > flare-ds41-1214-sm89-image.json
 
       - name: Upload image metadata
         uses: actions/upload-artifact@v4
