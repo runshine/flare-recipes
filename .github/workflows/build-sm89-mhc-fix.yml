@@ -28,6 +28,6 @@ jobs:
         with:
           context: ./recipes/deepseek-v41-flash-1214/sm89-mhc-fix
           push: true
-          tags: ghcr.io/runshine/flare-ds41-1214-sm89:v3.1-mhc-fix-p1
+          tags: ghcr.io/runshine/flare-ds41-1214-sm89:v3.1
       - name: Verify pushed manifest
-        run: docker buildx imagetools inspect ghcr.io/runshine/flare-ds41-1214-sm89:v3.1-mhc-fix-p1
+        run: docker buildx imagetools inspect ghcr.io/runshine/flare-ds41-1214-sm89:v3.1
